@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getAuthenticatedUser, revokeAllUserSessions } from "@/lib/session";
 import { getUsersCollection } from "@/lib/mongodb";
+import { deleteAvatarByPublicId } from "@/lib/cloudinary";
 import { toPublicUser } from "@/lib/dto";
 import { MUSICAL_ROLES, OFFICIAL_ADMIN_EMAIL } from "@/lib/constants";
 import { SystemRole } from "@/types";
@@ -254,6 +255,63 @@ export async function PATCH(
     console.error("Admin user update error:", error);
     return NextResponse.json(
       { error: "Failed to update user." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const actor = await getAuthenticatedUser();
+    if (!actor) {
+      return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    }
+
+    const actorIsOfficialAdmin =
+      actor.email.toLowerCase() === OFFICIAL_ADMIN_EMAIL.toLowerCase();
+    if (!actorIsOfficialAdmin) {
+      return NextResponse.json(
+        { error: "Only the Official Admin can delete member accounts." },
+        { status: 403 }
+      );
+    }
+
+    const { id } = await params;
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
+    }
+
+    const targetId = new ObjectId(id);
+    const users = await getUsersCollection();
+    const target = await users.findOne({ _id: targetId });
+    if (!target) {
+      return NextResponse.json({ error: "User not found." }, { status: 404 });
+    }
+
+    if (
+      targetId.equals(actor._id) ||
+      target.email.toLowerCase() === OFFICIAL_ADMIN_EMAIL.toLowerCase()
+    ) {
+      return NextResponse.json(
+        { error: "The Official Admin account cannot be deleted." },
+        { status: 400 }
+      );
+    }
+
+    await revokeAllUserSessions(targetId);
+    if (target.avatarPublicId) {
+      await deleteAvatarByPublicId(target.avatarPublicId);
+    }
+    await users.deleteOne({ _id: targetId });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Admin user delete error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete user account." },
       { status: 500 }
     );
   }

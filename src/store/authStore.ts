@@ -56,6 +56,7 @@ interface AuthState {
     }
   ) => Promise<ActionResult>;
   toggleUserStatus: (userId: string) => Promise<ActionResult>;
+  deleteUser: (userId: string) => Promise<ActionResult>;
   uploadAvatar: (file: File) => Promise<{ success: boolean; url?: string; error?: string }>;
   updateProfile: (updates: {
     fullName: string;
@@ -333,6 +334,25 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       return { success: true };
     } catch {
       return { success: false, error: "Network error while updating status." };
+    }
+  },
+
+  deleteUser: async (userId: string) => {
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        return { success: false, error: json.error || "Failed to delete account." };
+      }
+      set((state) => ({
+        teamUsers: state.teamUsers.filter((u) => u.id !== userId),
+        pendingUsers: state.pendingUsers.filter((u) => u.id !== userId),
+      }));
+      return { success: true };
+    } catch {
+      return { success: false, error: "Network error while deleting account." };
     }
   },
 

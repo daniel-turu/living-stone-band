@@ -21,6 +21,7 @@ import {
   Mail,
   Calendar,
   Power,
+  Trash2,
 } from "lucide-react";
 
 interface PendingApprovalsDrawerProps {
@@ -38,6 +39,7 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
     rejectUser,
     updateUserRole,
     toggleUserStatus,
+    deleteUser,
   } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<"pending" | "team">("pending");
@@ -45,6 +47,7 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
   const [isBandLeaderDraft, setIsBandLeaderDraft] = useState(false);
   const [hasAdminAccessDraft, setHasAdminAccessDraft] = useState(false);
   const [leaderTitleDraft, setLeaderTitleDraft] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(
     null
@@ -59,6 +62,8 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
   if (!isOpen) return null;
 
   const isAdmin = currentUser?.systemRole === "admin";
+  const isOfficialAdmin =
+    currentUser?.email.toLowerCase() === OFFICIAL_ADMIN_EMAIL.toLowerCase();
   const approvedOrOtherMembers = teamUsers.filter(
     (u) => u.accountStatus !== "pending_approval"
   );
@@ -85,6 +90,7 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
     setIsBandLeaderDraft(Boolean(member.isBandLeader || member.systemRole === "leader"));
     setHasAdminAccessDraft(member.systemRole === "admin");
     setLeaderTitleDraft(member.leaderTitle || "");
+    setConfirmDeleteId(null);
     setToast(null);
   };
 
@@ -161,6 +167,20 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
     }
   };
 
+  const handleDeleteUser = async (member: User) => {
+    setIsSubmitting(true);
+    const res = await deleteUser(member.id);
+    setIsSubmitting(false);
+
+    if (res.success) {
+      setConfirmDeleteId(null);
+      setViewingUserId(null);
+      showToast("success", `Deleted account for ${member.fullName}.`);
+    } else {
+      showToast("error", res.error || "Could not delete account.");
+    }
+  };
+
   const renderAvatar = (user: User, size: "sm" | "lg") => {
     const dim = size === "lg" ? "w-16 h-16 text-lg" : "w-11 h-11 text-xs";
     if (user.avatarUrl) {
@@ -190,6 +210,11 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
     !selectedIsOfficialAdmin &&
     !selectedIsSelf &&
     (isAdmin || selectedMember?.systemRole === "member");
+  const canDeleteSelected =
+    isOfficialAdmin &&
+    Boolean(selectedMember) &&
+    !selectedIsOfficialAdmin &&
+    !selectedIsSelf;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
@@ -598,48 +623,86 @@ export function PendingApprovalsDrawer({ isOpen, onClose }: PendingApprovalsDraw
         </div>
 
         {/* Sticky Bottom Action Bar (when viewing a profile that has actions) */}
-        {selectedMember && (selectedIsPending || canModifySelectedStatus) && (
-          <div className="p-4 sm:px-5 border-t border-[#1D2352] bg-[#0E1338] flex items-center gap-2.5">
-            {selectedIsPending ? (
-              <>
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => void handleReject(selectedMember)}
-                  className="flex-1 py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
-                >
-                  <XCircle className="w-4 h-4" />
-                  <span>Decline</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => void handleApprove(selectedMember)}
-                  className="flex-[2] py-3 px-4 rounded-xl bg-gradient-to-r from-[#0C1075] to-[#780B2B] hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs shadow-lg border border-white/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Approve & Activate</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => void handleToggleStatus(selectedMember)}
-                className={`w-full py-3 px-4 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
-                  selectedMember.isActive
-                    ? "bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20"
-                    : "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20"
-                }`}
-              >
-                <Power className="w-4 h-4" />
-                <span>
-                  {selectedMember.isActive ? "Deactivate Member" : "Reactivate Member"}
-                </span>
-              </button>
-            )}
-          </div>
-        )}
+        {selectedMember &&
+          (selectedIsPending || canModifySelectedStatus || canDeleteSelected) && (
+            <div className="p-4 sm:px-5 border-t border-[#1D2352] bg-[#0E1338] space-y-2.5">
+              {selectedIsPending ? (
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => void handleReject(selectedMember)}
+                    className="flex-1 py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  >
+                    <XCircle className="w-4 h-4" />
+                    <span>Decline</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => void handleApprove(selectedMember)}
+                    className="flex-[2] py-3 px-4 rounded-xl bg-gradient-to-r from-[#0C1075] to-[#780B2B] hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs shadow-lg border border-white/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Approve & Activate</span>
+                  </button>
+                </div>
+              ) : (
+                canModifySelectedStatus && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => void handleToggleStatus(selectedMember)}
+                    className={`w-full py-3 px-4 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
+                      selectedMember.isActive
+                        ? "bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20"
+                        : "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20"
+                    }`}
+                  >
+                    <Power className="w-4 h-4" />
+                    <span>
+                      {selectedMember.isActive
+                        ? "Deactivate Member"
+                        : "Reactivate Member"}
+                    </span>
+                  </button>
+                )
+              )}
+
+              {canDeleteSelected &&
+                (confirmDeleteId === selectedMember.id ? (
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="flex-1 py-2.5 px-3 rounded-xl bg-[#12173B] text-slate-300 border border-[#252D66] text-xs font-semibold"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => void handleDeleteUser(selectedMember)}
+                      className="flex-[2] py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Confirm Permanent Delete</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => setConfirmDeleteId(selectedMember.id)}
+                    className="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Member Account</span>
+                  </button>
+                ))}
+            </div>
+          )}
       </div>
     </div>
   );

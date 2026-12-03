@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   },
   // Allow network access from mobile devices and local IP addresses
   allowedDevOrigins: [
+    "https://living-stone-band.vercel.app",
     "192.168.1.50",
     "10.58.250.193",
     "localhost:3000",

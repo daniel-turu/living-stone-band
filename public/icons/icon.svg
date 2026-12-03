@@ -1,0 +1,47 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#0C1075" />
+      <stop offset="60%" stopColor="#080A58" />
+      <stop offset="100%" stopColor="#780B2B" />
+    </linearGradient>
+    <linearGradient id="silverShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stopColor="#FFFFFF" />
+      <stop offset="100%" stopColor="#E2E8F0" />
+    </linearGradient>
+  </defs>
+
+  <!-- App Icon Background -->
+  <rect width="512" height="512" rx="115" fill="url(#lsBg)" />
+  
+  <!-- Subtle inner border -->
+  <rect x="4" y="4" width="504" height="504" rx="111" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none" />
+
+  <!-- LIVING -->
+  <text x="256" y="170" text-anchor="middle" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="78" letter-spacing="3">LIVING</text>
+
+  <!-- ST [MIC] NE -->
+  <text x="125" y="270" text-anchor="middle" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="78" letter-spacing="2">ST</text>
+
+  <!-- Microphone Replacing O -->
+  <g transform="translate(256, 238)">
+    <rect x="-24" y="-48" width="48" height="74" rx="24" fill="url(#silverShine)" />
+    <!-- Grille Slots -->
+    <line x1="-14" y1="-32" x2="-14" y2="-10" stroke="#0C1075" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="0" y1="-38" x2="0" y2="-4" stroke="#0C1075" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="14" y1="-32" x2="14" y2="-10" stroke="#0C1075" stroke-width="4.5" stroke-linecap="round" />
+    <!-- Cradle -->
+    <path d="M -34 -16 C -34 26, 34 26, 34 -16" stroke="url(#silverShine)" stroke-width="7" stroke-linecap="round" fill="none" />
+    <!-- Stem -->
+    <line x1="0" y1="26" x2="0" y2="52" stroke="url(#silverShine)" stroke-width="7" stroke-linecap="round" />
+  </g>
+
+  <text x="387" y="270" text-anchor="middle" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="78" letter-spacing="2">NE</text>
+
+  <!-- Lead line + WORSHIP TEAM -->
+  <circle cx="106" cy="336" r="8" stroke="url(#silverShine)" stroke-width="5" fill="none" />
+  <line x1="114" y1="336" x2="256" y2="336" stroke="url(#silverShine)" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M 256 336 L 256 290" stroke="url(#silverShine)" stroke-width="5.5" stroke-linecap="round" fill="none" />
+  
+  <text x="278" y="348" text-anchor="start" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="28" letter-spacing="4.5">WORSHIP TEAM</text>
+</svg>

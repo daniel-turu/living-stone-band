@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import LivingStoneLogo from "@/components/brand/LivingStoneLogo";
 import { User } from "@/types";
@@ -25,7 +24,6 @@ interface PendingSummary {
 }
 
 export default function PendingApprovalPage() {
-  const router = useRouter();
   const { refreshSession } = useAuthStore();
 
   const [pendingUser, setPendingUser] = useState<PendingSummary | null>(null);
@@ -50,7 +48,7 @@ export default function PendingApprovalPage() {
         await refreshSession();
         setStatusMessage("Your account is now active! Redirecting to Dashboard...");
         setTimeout(() => {
-          router.replace("/");
+          window.location.assign("/");
         }, 900);
       } else if (data.status === "pending_approval" && data.user) {
         setPendingUser(data.user as PendingSummary);
@@ -70,7 +68,7 @@ export default function PendingApprovalPage() {
     } finally {
       setChecking(false);
     }
-  }, [refreshSession, router]);
+  }, [refreshSession]);
 
   useEffect(() => {
     let active = true;
@@ -80,7 +78,7 @@ export default function PendingApprovalPage() {
         if (!active) return;
         if (data?.status === "active" && data.user) {
           await refreshSession();
-          router.replace("/");
+          window.location.assign("/");
           return;
         }
         if (data?.status === "pending_approval" && data.user) {
@@ -95,7 +93,7 @@ export default function PendingApprovalPage() {
     return () => {
       active = false;
     };
-  }, [refreshSession, router]);
+  }, [refreshSession]);
 
   const getWhatsAppMessage = () => {
     const name = pendingUser?.fullName || "A new band member";

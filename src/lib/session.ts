@@ -1,6 +1,6 @@
 import "server-only";
 import crypto from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { ObjectId } from "mongodb";
 import { getSessionsCollection, getUsersCollection, UserDocument } from "@/lib/mongodb";
 
@@ -15,10 +15,26 @@ function hashToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
 
-function cookieOptions(expires: Date) {
+async function isHttpsRequest(): Promise<boolean> {
+  try {
+    const headerStore = await headers();
+    const proto = headerStore.get("x-forwarded-proto");
+    if (proto) {
+      return proto.split(",")[0].trim() === "https";
+    }
+    const origin = headerStore.get("origin") || headerStore.get("referer") || "";
+    if (origin.startsWith("https://")) return true;
+    if (origin.startsWith("http://")) return false;
+  } catch {
+    // Fallback below
+  }
+  return process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL);
+}
+
+async function cookieOptions(expires: Date) {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: await isHttpsRequest(),
     sameSite: "lax" as const,
     path: "/",
     expires,
@@ -39,7 +55,7 @@ export async function createAuthSession(userId: ObjectId): Promise<void> {
   });
 
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, rawToken, cookieOptions(expiresAt));
+  cookieStore.set(SESSION_COOKIE_NAME, rawToken, await cookieOptions(expiresAt));
   cookieStore.delete(PENDING_COOKIE_NAME);
 }
 
@@ -57,7 +73,7 @@ export async function createPendingSession(userId: ObjectId): Promise<void> {
   });
 
   const cookieStore = await cookies();
-  cookieStore.set(PENDING_COOKIE_NAME, rawToken, cookieOptions(expiresAt));
+  cookieStore.set(PENDING_COOKIE_NAME, rawToken, await cookieOptions(expiresAt));
 }
 
 export async function deleteAuthSession(): Promise<void> {

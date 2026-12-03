@@ -178,11 +178,17 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
-      const json = await res.json();
+      const contentType = res.headers.get("content-type") || "";
+      const json = contentType.includes("application/json")
+        ? await res.json()
+        : { error: `Unexpected server response (${res.status}).` };
+
       if (!res.ok) {
         set({ isLoading: false, currentUser: null });
         return {

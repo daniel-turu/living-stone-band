@@ -48,7 +48,7 @@ function LoginFormContent() {
     const res = await login(email, password);
 
     if (res.success) {
-      router.replace(nextPath);
+      window.location.assign(nextPath);
     } else if (res.status === "pending_approval") {
       router.replace("/pending-approval");
     } else {
@@ -64,11 +64,11 @@ function LoginFormContent() {
       <div className="w-full max-w-md mx-auto z-10 space-y-6">
         {/* Brand Logo & Header */}
         <div className="text-center space-y-3">
-          <Link href="/" className="inline-block hover:scale-105 transition-transform">
+          <div className="inline-block">
             <div className="px-5 py-3 rounded-3xl bg-[#0D0E73] shadow-2xl border border-white/20 inline-flex items-center justify-center">
               <LivingStoneLogo variant="full" size="sm" />
             </div>
-          </Link>
+          </div>
           <div>
             <h1 className="text-2xl font-extrabold text-white tracking-tight">
               Living Stone Worship Team

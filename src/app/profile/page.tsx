@@ -174,7 +174,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="shrink-0 p-2 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
+                <div className="shrink-0 p-1.5 rounded-2xl bg-[#0D0E73] border border-white/20 shadow-lg">
                   <LivingStoneLogo variant="icon" size="sm" />
                 </div>
               </div>

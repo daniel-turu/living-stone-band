@@ -1,47 +1,79 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="lsBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stopColor="#0C1075" />
-      <stop offset="60%" stopColor="#080A58" />
-      <stop offset="100%" stopColor="#780B2B" />
-    </linearGradient>
-    <linearGradient id="silverShine" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stopColor="#FFFFFF" />
-      <stop offset="100%" stopColor="#E2E8F0" />
-    </linearGradient>
-  </defs>
+  <!-- Royal Blue Official Background -->
+  <rect width="512" height="512" rx="112" fill="#0D0E73" />
+  <rect x="4" y="4" width="504" height="504" rx="108" stroke="rgba(255,255,255,0.16)" stroke-width="6" fill="none" />
 
-  <!-- App Icon Background -->
-  <rect width="512" height="512" rx="115" fill="url(#lsBg)" />
-  
-  <!-- Subtle inner border -->
-  <rect x="4" y="4" width="504" height="504" rx="111" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none" />
+  <!-- Row 1: LIVING (x=68..444) -->
+  <text
+    x="256"
+    y="196"
+    text-anchor="middle"
+    textLength="376"
+    lengthAdjust="spacingAndGlyphs"
+    fill="#FFFFFF"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    font-weight="900"
+    font-size="94"
+  >LIVING</text>
 
-  <!-- LIVING -->
-  <text x="256" y="170" text-anchor="middle" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="78" letter-spacing="3">LIVING</text>
+  <!-- Row 2: ST (x=68..184) -->
+  <text
+    x="68"
+    y="292"
+    text-anchor="start"
+    textLength="116"
+    lengthAdjust="spacingAndGlyphs"
+    fill="#FFFFFF"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    font-weight="900"
+    font-size="94"
+  >ST</text>
 
-  <!-- ST [MIC] NE -->
-  <text x="125" y="270" text-anchor="middle" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="78" letter-spacing="2">ST</text>
+  <!-- Official Side-Vented Microphone centered at x=244 -->
+  <g transform="translate(244, 256)">
+    <rect x="-25" y="-44" width="50" height="76" rx="25" fill="#FFFFFF" />
+    <!-- 3 Left horizontal vents -->
+    <rect x="-26" y="-23" width="16" height="6" rx="3" fill="#0D0E73" />
+    <rect x="-26" y="-11" width="16" height="6" rx="3" fill="#0D0E73" />
+    <rect x="-26" y="1" width="16" height="6" rx="3" fill="#0D0E73" />
+    <!-- 3 Right horizontal vents -->
+    <rect x="10" y="-23" width="16" height="6" rx="3" fill="#0D0E73" />
+    <rect x="10" y="-11" width="16" height="6" rx="3" fill="#0D0E73" />
+    <rect x="10" y="1" width="16" height="6" rx="3" fill="#0D0E73" />
 
-  <!-- Microphone Replacing O -->
-  <g transform="translate(256, 238)">
-    <rect x="-24" y="-48" width="48" height="74" rx="24" fill="url(#silverShine)" />
-    <!-- Grille Slots -->
-    <line x1="-14" y1="-32" x2="-14" y2="-10" stroke="#0C1075" stroke-width="4.5" stroke-linecap="round" />
-    <line x1="0" y1="-38" x2="0" y2="-4" stroke="#0C1075" stroke-width="4.5" stroke-linecap="round" />
-    <line x1="14" y1="-32" x2="14" y2="-10" stroke="#0C1075" stroke-width="4.5" stroke-linecap="round" />
-    <!-- Cradle -->
-    <path d="M -34 -16 C -34 26, 34 26, 34 -16" stroke="url(#silverShine)" stroke-width="7" stroke-linecap="round" fill="none" />
-    <!-- Stem -->
-    <line x1="0" y1="26" x2="0" y2="52" stroke="url(#silverShine)" stroke-width="7" stroke-linecap="round" />
+    <!-- U-Cradle -->
+    <path d="M -34 -3 C -34 39, 34 39, 34 -3" stroke="#FFFFFF" stroke-width="7.8" stroke-linecap="round" fill="none" />
+
+    <!-- Stem + Loop Foot + Cable Line to Jack -->
+    <path d="M 0 35 L 0 76 Q 0 85 11 85 L 22 85 Q 30 85 30 76.5 Q 30 68 20 68 L -150 68" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+    <!-- Cable Jack Ring under S -->
+    <circle cx="-159" cy="68" r="8.5" stroke="#FFFFFF" stroke-width="6.5" fill="none" />
   </g>
 
-  <text x="387" y="270" text-anchor="middle" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="78" letter-spacing="2">NE</text>
+  <!-- Row 2: NE (x=306..444) -->
+  <text
+    x="306"
+    y="292"
+    text-anchor="start"
+    textLength="138"
+    lengthAdjust="spacingAndGlyphs"
+    fill="#FFFFFF"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    font-weight="900"
+    font-size="94"
+  >NE</text>
 
-  <!-- Lead line + WORSHIP TEAM -->
-  <circle cx="106" cy="336" r="8" stroke="url(#silverShine)" stroke-width="5" fill="none" />
-  <line x1="114" y1="336" x2="256" y2="336" stroke="url(#silverShine)" stroke-width="5.5" stroke-linecap="round" />
-  <path d="M 256 336 L 256 290" stroke="url(#silverShine)" stroke-width="5.5" stroke-linecap="round" fill="none" />
-  
-  <text x="278" y="348" text-anchor="start" fill="url(#silverShine)" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="28" letter-spacing="4.5">WORSHIP TEAM</text>
+  <!-- Row 3: Condensed WORSHIP TEAM aligned strictly under NE (x=296..444) -->
+  <text
+    x="296"
+    y="341"
+    text-anchor="start"
+    textLength="148"
+    lengthAdjust="spacingAndGlyphs"
+    fill="#FFFFFF"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    font-weight="800"
+    font-size="25"
+  >WORSHIP TEAM</text>
 </svg>

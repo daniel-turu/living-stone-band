@@ -29,8 +29,8 @@ export function TopBar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-2.5 active:scale-95 transition-transform">
-            <div className="w-10 h-10 rounded-xl ls-gradient-brand flex items-center justify-center shadow-lg border border-white/20 p-1">
-              <LivingStoneLogo variant="icon" size="sm" />
+            <div className="w-10 h-10 rounded-xl bg-[#0D0E73] flex items-center justify-center shadow-lg border border-white/20 overflow-hidden">
+              <LivingStoneLogo variant="icon" size="sm" className="w-full h-full" />
             </div>
             <div>
               <span className="text-sm font-black tracking-tight text-white block leading-none">

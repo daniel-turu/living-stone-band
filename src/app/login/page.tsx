@@ -57,8 +57,8 @@ export default function LoginPage() {
         {/* Brand Logo & Header */}
         <div className="text-center space-y-3">
           <Link href="/" className="inline-block hover:scale-105 transition-transform">
-            <div className="p-4 rounded-3xl ls-gradient-brand shadow-2xl border border-white/20 inline-flex items-center justify-center">
-              <LivingStoneLogo variant="icon" size="md" />
+            <div className="px-5 py-3 rounded-3xl bg-[#0D0E73] shadow-2xl border border-white/20 inline-flex items-center justify-center">
+              <LivingStoneLogo variant="full" size="sm" />
             </div>
           </Link>
           <div>

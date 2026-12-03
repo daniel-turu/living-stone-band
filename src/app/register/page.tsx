@@ -144,8 +144,8 @@ export default function RegisterPage() {
         {/* Logo and Brand Header */}
         <div className="text-center space-y-3">
           <Link href="/" className="inline-block hover:scale-105 transition-transform">
-            <div className="p-4 rounded-2xl ls-gradient-brand shadow-xl border border-white/20 inline-flex items-center justify-center">
-              <LivingStoneLogo variant="icon" size="sm" />
+            <div className="px-5 py-3 rounded-3xl bg-[#0D0E73] shadow-xl border border-white/20 inline-flex items-center justify-center">
+              <LivingStoneLogo variant="full" size="sm" />
             </div>
           </Link>
           <div>

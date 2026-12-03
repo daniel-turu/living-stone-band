@@ -111,8 +111,8 @@ export default function PendingApprovalPage() {
 
       <div className="w-full max-w-md mx-auto z-10 space-y-6 text-center my-6">
         {/* Brand Logo */}
-        <div className="inline-block p-4 rounded-3xl ls-gradient-brand shadow-2xl border border-white/20">
-          <LivingStoneLogo variant="icon" size="md" />
+        <div className="inline-block px-5 py-3 rounded-3xl bg-[#0D0E73] shadow-2xl border border-white/20">
+          <LivingStoneLogo variant="full" size="sm" />
         </div>
 
         {/* Status Header */}

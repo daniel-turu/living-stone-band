@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import LivingStoneLogo from "@/components/brand/LivingStoneLogo";
 import {
@@ -14,8 +14,16 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-export default function LoginPage() {
+function getSafeNextPath(rawNext: string | null): string {
+  if (!rawNext) return "/";
+  if (!rawNext.startsWith("/") || rawNext.startsWith("//")) return "/";
+  return rawNext;
+}
+
+function LoginFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeNextPath(searchParams.get("next"));
   const { login, isLoading } = useAuthStore();
 
   const [email, setEmail] = useState("");
@@ -40,7 +48,7 @@ export default function LoginPage() {
     const res = await login(email, password);
 
     if (res.success) {
-      router.replace("/");
+      router.replace(nextPath);
     } else if (res.status === "pending_approval") {
       router.replace("/pending-approval");
     } else {
@@ -156,5 +164,13 @@ export default function LoginPage() {
         </form>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#060814]" />}>
+      <LoginFormContent />
+    </Suspense>
   );
 }

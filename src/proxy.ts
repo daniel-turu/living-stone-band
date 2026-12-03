@@ -6,7 +6,7 @@ const TOKEN_REGEX = /^[a-f0-9]{64}$/;
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (PUBLIC_PATHS.includes(pathname)) {
+  if (PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/share/")) {
     return NextResponse.next();
   }
 

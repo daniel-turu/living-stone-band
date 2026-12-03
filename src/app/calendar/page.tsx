@@ -20,6 +20,7 @@ import {
   UserCheck,
   CheckCircle2,
   AlertCircle,
+  Share2,
 } from "lucide-react";
 
 function pad2(n: number): string {
@@ -206,7 +207,8 @@ export default function CalendarPage() {
     }
   };
 
-  const getDayWhatsAppUrl = (dayTasks: CalendarTask[]) => {
+  const shareDayToWhatsApp = (dayTasks: CalendarTask[]) => {
+    const shareUrl = `${window.location.origin}/share/day/${selectedDate}`;
     const lines: string[] = [
       `*LIVING STONE WORSHIP TEAM*`,
       `${formatReadableDate(selectedDate)}`,
@@ -225,7 +227,36 @@ export default function CalendarPage() {
       lines.push("");
     }
 
-    return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+    lines.push(`Open in App: ${shareUrl}`);
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const shareTaskToWhatsApp = (task: CalendarTask) => {
+    const shareUrl = `${window.location.origin}/share/event/${task.id}`;
+    const timeLabel = formatTime12h(task.time);
+    const lines: string[] = [
+      `*LIVING STONE WORSHIP TEAM*`,
+      `*${task.title}* (${formatReadableDate(task.date)}${timeLabel ? ` • ${timeLabel}` : ""})`,
+      "",
+    ];
+
+    for (const slot of task.slots) {
+      if (slot.ministers.length === 0) continue;
+      const names = slot.ministers.map((m) => m.name).join(", ");
+      const notePart = slot.notes ? ` — _${slot.notes}_` : "";
+      lines.push(`• ${slot.category}: ${names}${notePart}`);
+    }
+
+    lines.push("", `Open in App: ${shareUrl}`);
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
@@ -402,15 +433,14 @@ export default function CalendarPage() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     {selectedDayTasks.length > 0 && (
-                      <a
-                        href={getDayWhatsAppUrl(selectedDayTasks)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => shareDayToWhatsApp(selectedDayTasks)}
                         className="py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
                         <span>Share Day</span>
-                      </a>
+                      </button>
                     )}
 
                     {canManage && (
@@ -465,29 +495,39 @@ export default function CalendarPage() {
                               </div>
                             </div>
 
-                            {canManage && (
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIsCreatingNew(false);
-                                    setEditingTask(task);
-                                  }}
-                                  className="p-2 rounded-xl bg-[#12173B] hover:bg-[#1A2254] text-slate-200 border border-[#252D66]"
-                                  title="Edit task"
-                                >
-                                  <Pencil className="w-3.5 h-3.5 text-[#5069F7]" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => void handleDelete(task.id)}
-                                  className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                                  title="Delete task"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => shareTaskToWhatsApp(task)}
+                                className="p-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/30"
+                                title="Share task to WhatsApp"
+                              >
+                                <Share2 className="w-3.5 h-3.5" />
+                              </button>
+                              {canManage && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setIsCreatingNew(false);
+                                      setEditingTask(task);
+                                    }}
+                                    className="p-2 rounded-xl bg-[#12173B] hover:bg-[#1A2254] text-slate-200 border border-[#252D66]"
+                                    title="Edit task"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5 text-[#5069F7]" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDelete(task.id)}
+                                    className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                                    title="Delete task"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           </div>
 
                           <div className="space-y-2.5">

@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   AlertCircle,
   UserCheck,
+  Share2,
 } from "lucide-react";
 
 function getTodayDateString(): string {
@@ -178,6 +179,31 @@ export default function HomePage() {
       return "bg-amber-500/20 text-amber-300 border-amber-500/40";
     }
     return "bg-[#161E48] text-[#96A5FF] border-[#3D4A9E]";
+  };
+
+  const shareAnnouncementToWhatsApp = (ann: Announcement) => {
+    const shareUrl = `${window.location.origin}/share/announcement/${ann.id}`;
+    const text = `*LIVING STONE WORSHIP TEAM*\n*${ann.title}*\n\n${ann.content}\n\nOpen in App: ${shareUrl}`;
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const shareEventToWhatsApp = (event: CalendarTask) => {
+    const shareUrl = `${window.location.origin}/share/event/${event.id}`;
+    const timeLabel = formatTime12h(event.time);
+    const slotLines = event.slots
+      .filter((s) => s.ministers.length > 0)
+      .map((s) => `• ${s.category}: ${s.ministers.map((m) => m.name).join(", ")}`)
+      .join("\n");
+    const text = `*LIVING STONE WORSHIP TEAM*\n*${event.title}* (${formatEventDate(event.date)}${timeLabel ? ` • ${timeLabel}` : ""})\n\n${slotLines}\n\nOpen in App: ${shareUrl}`;
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
@@ -391,16 +417,26 @@ export default function HomePage() {
                         </div>
                       </div>
 
-                      {isAdmin && (
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={() => void handleDeleteAnnouncement(ann.id)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
-                          title="Delete announcement"
+                          onClick={() => shareAnnouncementToWhatsApp(ann)}
+                          className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/15 transition-colors"
+                          title="Share announcement to WhatsApp"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Share2 className="w-3.5 h-3.5" />
                         </button>
-                      )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteAnnouncement(ann.id)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                            title="Delete announcement"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
@@ -479,7 +515,21 @@ export default function HomePage() {
                             {event.title}
                           </h3>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              shareEventToWhatsApp(event);
+                            }}
+                            className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/15 transition-colors"
+                            title="Share event to WhatsApp"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                          </button>
+                          <ArrowRight className="w-4 h-4 text-slate-500" />
+                        </div>
                       </div>
 
                       <div className="space-y-1.5">

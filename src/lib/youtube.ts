@@ -64,3 +64,31 @@ export function getYouTubeThumbnailUrl(youtubeId: string): string {
 export function getYouTubeEmbedUrl(youtubeId: string): string {
   return `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`;
 }
+
+/**
+ * Resolves the best available YouTube thumbnail for Open Graph / WhatsApp link previews.
+ * Uses 1280x720 maxresdefault when available and falls back to guaranteed 480x360 hqdefault.
+ */
+export async function resolveYouTubeOgThumbnail(
+  youtubeId: string
+): Promise<{ url: string; width: number; height: number }> {
+  const maxResUrl = `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`;
+  try {
+    const res = await fetch(maxResUrl, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(1500),
+      next: { revalidate: 3600 },
+    });
+    if (res.ok) {
+      return { url: maxResUrl, width: 1280, height: 720 };
+    }
+  } catch {
+    // Fall back to hqdefault below
+  }
+
+  return {
+    url: getYouTubeThumbnailUrl(youtubeId),
+    width: 480,
+    height: 360,
+  };
+}

@@ -7,10 +7,13 @@ import {
   getRequestBaseUrl,
   getWorshipVideoById,
 } from "@/lib/share-data";
-import { getYouTubeEmbedUrl } from "@/lib/youtube";
+import {
+  getYouTubeEmbedUrl,
+  getYouTubeThumbnailUrl,
+  resolveYouTubeOgThumbnail,
+} from "@/lib/youtube";
 import { TopBar } from "@/components/navigation/TopBar";
 import { BottomNav } from "@/components/navigation/BottomNav";
-import LivingStoneLogo from "@/components/brand/LivingStoneLogo";
 import {
   ArrowLeft,
   ArrowRight,
@@ -39,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${video.title} — Living Stone Worship Team`;
+  const title = video.title;
   const singersText =
     video.singers.length > 0
       ? `Ministers: ${video.singers.map((s) => s.name).join(", ")}`
@@ -54,25 +57,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .join(" • ")
     .slice(0, 320);
 
-  const ogImage = `${baseUrl}/api/og?type=video&id=${encodeURIComponent(id)}`;
+  const [thumb, embedUrl] = await Promise.all([
+    resolveYouTubeOgThumbnail(video.youtubeId),
+    Promise.resolve(getYouTubeEmbedUrl(video.youtubeId)),
+  ]);
   const shareUrl = `${baseUrl}/share/video/${encodeURIComponent(id)}`;
 
   return {
-    title,
+    title: `${title} • Living Stone Worship Team`,
     description,
     openGraph: {
       title,
       description,
       url: shareUrl,
       siteName: "Living Stone Worship Team",
-      type: "article",
-      images: [{ url: ogImage, width: 1200, height: 630, alt: video.title }],
+      type: "video.other",
+      images: [{ url: thumb.url, width: thumb.width, height: thumb.height, alt: video.title }],
+      videos: [
+        {
+          url: embedUrl,
+          secureUrl: embedUrl,
+          type: "text/html",
+          width: 1280,
+          height: 720,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [thumb.url],
     },
   };
 }
@@ -87,38 +102,54 @@ export default async function SharedVideoPage({ params }: Props) {
   if (!authUser) {
     return (
       <main className="min-h-screen bg-[#060814] flex flex-col items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 border border-[#1D2352] shadow-2xl text-center space-y-5">
-          <div className="inline-block px-5 py-3 rounded-3xl bg-[#0D0E73] border border-white/20 shadow-xl">
-            <LivingStoneLogo variant="full" size="sm" />
-          </div>
-
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold">
-              <PlayCircle className="w-3.5 h-3.5" />
-              <span>Worship Video</span>
+        <div className="w-full max-w-md glass-panel rounded-3xl overflow-hidden border border-[#1D2352] shadow-2xl text-center">
+          {video && (
+            <div className="relative aspect-video w-full bg-black">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={video.thumbnailUrl || getYouTubeThumbnailUrl(video.youtubeId)}
+                alt={video.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
+                <span className="w-14 h-14 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-xl">
+                  <PlayCircle className="w-8 h-8" />
+                </span>
+              </div>
+              <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-bold uppercase">
+                {video.category}
+              </span>
             </div>
-            <h1 className="text-xl font-black text-white">
-              {video ? video.title : "Living Stone Worship Video"}
-            </h1>
-            {video && (
-              <p className="text-xs text-slate-300 font-medium">
-                {formatShareDate(video.date)}
-                {video.serviceTitle ? ` • ${video.serviceTitle}` : ""}
-              </p>
-            )}
-            <p className="text-xs text-slate-400">
-              Sign in with your band account to watch this video and see tagged singers.
-            </p>
-          </div>
+          )}
 
-          <Link
-            href={`/login?next=${encodeURIComponent(`/share/video/${id}`)}`}
-            className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#0C1075] to-[#780B2B] hover:brightness-110 text-white text-xs font-bold border border-white/20 shadow-lg flex items-center justify-center gap-2"
-          >
-            <Lock className="w-4 h-4" />
-            <span>Sign In to Watch Video</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="p-6 sm:p-7 space-y-4">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Living Stone Worship Team
+              </p>
+              <h1 className="text-xl font-black text-white">
+                {video ? video.title : "Living Stone Worship Video"}
+              </h1>
+              {video && (
+                <p className="text-xs text-slate-300 font-medium">
+                  {formatShareDate(video.date)}
+                  {video.serviceTitle ? ` • ${video.serviceTitle}` : ""}
+                </p>
+              )}
+              <p className="text-xs text-slate-400">
+                Sign in with your band account to play this video and view tagged singers.
+              </p>
+            </div>
+
+            <Link
+              href={`/login?next=${encodeURIComponent(`/share/video/${id}`)}`}
+              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#0C1075] to-[#780B2B] hover:brightness-110 text-white text-xs font-bold border border-white/20 shadow-lg flex items-center justify-center gap-2"
+            >
+              <Lock className="w-4 h-4" />
+              <span>Sign In to Watch Video</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </main>
     );

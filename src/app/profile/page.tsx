@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { TopBar } from "@/components/navigation/TopBar";
@@ -8,7 +9,7 @@ import { BottomNav } from "@/components/navigation/BottomNav";
 import { PendingApprovalsDrawer } from "@/components/admin/PendingApprovalsDrawer";
 import LivingStoneLogo from "@/components/brand/LivingStoneLogo";
 import { MUSICAL_ROLES } from "@/lib/constants";
-import { MusicalRole } from "@/types";
+import { MusicalRole, WorshipVideo } from "@/types";
 import { formatDate } from "@/lib/utils";
 import {
   Users,
@@ -25,6 +26,8 @@ import {
   Save,
   X,
   Calendar,
+  PlayCircle,
+  ArrowRight,
 } from "lucide-react";
 
 export default function ProfilePage() {
@@ -41,6 +44,8 @@ export default function ProfilePage() {
   const [draftName, setDraftName] = useState("");
   const [draftWhatsApp, setDraftWhatsApp] = useState("");
   const [draftRoles, setDraftRoles] = useState<MusicalRole[]>([]);
+  const [myVideos, setMyVideos] = useState<WorshipVideo[]>([]);
+  const [loadedVideosUserId, setLoadedVideosUserId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -48,6 +53,29 @@ export default function ProfilePage() {
     currentUser?.systemRole === "admin" ||
     currentUser?.systemRole === "leader" ||
     Boolean(currentUser?.isBandLeader);
+  const loadingMyVideos = Boolean(currentUser) && loadedVideosUserId !== currentUser?.id;
+
+  useEffect(() => {
+    if (!currentUser) return;
+    let active = true;
+    fetch(`/api/videos?singerId=${encodeURIComponent(currentUser.id)}`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (data?.videos) {
+          setMyVideos(data.videos as WorshipVideo[]);
+        }
+        setLoadedVideosUserId(currentUser.id);
+      })
+      .catch(() => {
+        if (active) setLoadedVideosUserId(currentUser.id);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
 
   const showTempFeedback = (type: "success" | "error", text: string) => {
     setFeedback({ type, text });
@@ -474,6 +502,106 @@ export default function ProfilePage() {
                       ))}
                     </div>
                   </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* My Ministration Videos */}
+          {currentUser && (
+            <section className="p-5 sm:p-6 rounded-3xl bg-[#0B0F29]/90 border border-[#1D2352] space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center">
+                    <PlayCircle className="w-4 h-4 text-rose-400" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-bold text-white">
+                      My Ministration Videos
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Worship videos where you were tagged
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  href="/videos"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0E1338] hover:bg-[#161E48] border border-[#252D66] text-xs font-semibold text-slate-200 transition-all"
+                >
+                  <span>All Videos</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              {loadingMyVideos ? (
+                <div className="py-6 text-center text-xs text-slate-400">
+                  Loading your videos...
+                </div>
+              ) : myVideos.length === 0 ? (
+                <div className="p-5 rounded-2xl bg-[#060814]/80 border border-[#1D2352] text-center space-y-1">
+                  <p className="text-sm font-semibold text-slate-200">
+                    No tagged videos yet
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    When an admin tags your name on an uploaded worship video, it will show up here.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {myVideos.map((video) => (
+                    <Link
+                      key={video.id}
+                      href="/videos"
+                      className="group rounded-2xl bg-[#060814]/90 border border-[#1D2352] hover:border-rose-400/50 overflow-hidden transition-all flex flex-col"
+                    >
+                      <div className="relative aspect-video bg-black overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={video.thumbnailUrl}
+                          alt={video.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                        <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-bold">
+                            {video.category}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-black/70 text-slate-200 text-[10px] font-medium">
+                            {video.date}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                        <div>
+                          <h3 className="text-sm font-bold text-white line-clamp-2 group-hover:text-rose-200 transition-colors">
+                            {video.title}
+                          </h3>
+                          {video.serviceTitle && (
+                            <p className="text-[11px] text-slate-400 mt-0.5">
+                              {video.serviceTitle}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {video.singers.map((singer, idx) => (
+                            <span
+                              key={`${singer.name}-${idx}`}
+                              className={`px-2 py-0.5 rounded-lg text-[10px] font-medium border ${
+                                singer.memberId === currentUser.id
+                                  ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/40"
+                                  : "bg-[#12173B] text-slate-300 border-[#252D66]"
+                              }`}
+                            >
+                              {singer.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               )}
             </section>

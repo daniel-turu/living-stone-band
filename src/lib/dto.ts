@@ -4,11 +4,13 @@ import {
   CalendarTask,
   RegisteredMemberOption,
   User,
+  WorshipVideo,
 } from "@/types";
 import {
   AnnouncementDocument,
   CalendarTaskDocument,
   UserDocument,
+  WorshipVideoDocument,
 } from "@/lib/mongodb";
 
 /**
@@ -78,5 +80,24 @@ export function toAnnouncement(doc: AnnouncementDocument): Announcement {
     authorName: doc.authorName,
     priority: doc.priority,
     createdAt: doc.createdAt,
+  };
+}
+
+export function toWorshipVideo(doc: WorshipVideoDocument): WorshipVideo {
+  return {
+    id: doc._id.toHexString(),
+    youtubeId: doc.youtubeId,
+    youtubeUrl: doc.youtubeUrl,
+    title: doc.title,
+    thumbnailUrl: doc.thumbnailUrl,
+    date: doc.date,
+    serviceTitle: doc.serviceTitle,
+    category: doc.category,
+    singers: doc.singers || [],
+    notes: doc.notes,
+    createdBy: doc.createdBy,
+    createdByName: doc.createdByName,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
   };
 }

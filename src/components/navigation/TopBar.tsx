@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import LivingStoneLogo from "@/components/brand/LivingStoneLogo";
 import { PendingApprovalsDrawer } from "@/components/admin/PendingApprovalsDrawer";
-import { Bell, Calendar, Home, LogOut, UserCircle, User } from "lucide-react";
+import { Bell, Calendar, Home, LogOut, PlayCircle, UserCircle, User } from "lucide-react";
 
 export function TopBar() {
   const router = useRouter();
@@ -67,6 +67,17 @@ export function TopBar() {
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Calendar</span>
+                </Link>
+                <Link
+                  href="/videos"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                    pathname === "/videos"
+                      ? "bg-[#161E48] text-white border border-[#5069F7]"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <PlayCircle className="w-3.5 h-3.5" />
+                  <span>Videos</span>
                 </Link>
                 <Link
                   href="/profile"

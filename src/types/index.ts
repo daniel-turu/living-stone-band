@@ -190,3 +190,20 @@ export interface RegisteredMemberOption {
   avatarUrl?: string;
   musicalRoles: MusicalRole[];
 }
+
+export interface WorshipVideo {
+  id: string;
+  youtubeId: string;
+  youtubeUrl: string;
+  title: string;
+  thumbnailUrl: string;
+  date: string; // YYYY-MM-DD
+  serviceTitle?: string;
+  category: string;
+  singers: CalendarMinister[];
+  notes?: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}

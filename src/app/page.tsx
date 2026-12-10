@@ -7,7 +7,7 @@ import { AuthGuard } from "@/components/auth/AuthGuard";
 import { TopBar } from "@/components/navigation/TopBar";
 import { BottomNav } from "@/components/navigation/BottomNav";
 import { PendingApprovalsDrawer } from "@/components/admin/PendingApprovalsDrawer";
-import { Announcement, CalendarTask } from "@/types";
+import { Announcement, CalendarTask, WorshipVideo } from "@/types";
 import { formatDate } from "@/lib/utils";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   Clock,
   Megaphone,
   Music,
+  PlayCircle,
   Plus,
   Trash2,
   Users,
@@ -60,6 +61,7 @@ export default function HomePage() {
 
   const [upcomingEvents, setUpcomingEvents] = useState<CalendarTask[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [recentVideos, setRecentVideos] = useState<WorshipVideo[]>([]);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [showApprovals, setShowApprovals] = useState(false);
 
@@ -97,14 +99,20 @@ export default function HomePage() {
       fetch("/api/announcements", { cache: "no-store" }).then((r) =>
         r.ok ? r.json() : null
       ),
+      fetch("/api/videos?limit=2", { cache: "no-store" }).then((r) =>
+        r.ok ? r.json() : null
+      ),
     ])
-      .then(([calData, annData]) => {
+      .then(([calData, annData, videoData]) => {
         if (!active) return;
         if (calData?.tasks) {
           setUpcomingEvents(calData.tasks as CalendarTask[]);
         }
         if (annData?.announcements) {
           setAnnouncements(annData.announcements as Announcement[]);
+        }
+        if (videoData?.videos) {
+          setRecentVideos(videoData.videos as WorshipVideo[]);
         }
         setLoadedUserId(currentUser.id);
       })
@@ -206,65 +214,61 @@ export default function HomePage() {
     );
   };
 
+  const shareVideoToWhatsApp = (video: WorshipVideo) => {
+    const shareUrl = `${window.location.origin}/share/video/${video.id}`;
+    const singerNames = video.singers.map((s) => s.name).join(", ");
+    const lines = [
+      "*LIVING STONE WORSHIP TEAM*",
+      `*${video.title}*`,
+      `${video.category} • ${formatEventDate(video.date)}${video.serviceTitle ? ` (${video.serviceTitle})` : ""}`,
+      singerNames ? `Singers: ${singerNames}` : "",
+      "",
+      `Watch in App: ${shareUrl}`,
+    ].filter((line, i, arr) => !(line === "" && arr[i - 1] === ""));
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
   return (
     <AuthGuard>
       <div className="min-h-screen bg-[#060814] flex flex-col pb-24">
         <TopBar />
 
-        <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5">
-          {/* Welcome Header */}
+        <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:px-6 sm:py-6 space-y-6">
+          {/* Compact Greeting */}
           {currentUser && (
-            <div className="rounded-3xl p-5 sm:p-6 ls-gradient-brand border border-white/20 shadow-xl flex items-center justify-between gap-4">
+            <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-200/90">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Living Stone Worship Team
                 </p>
-                <h1 className="text-xl sm:text-2xl font-black text-white truncate mt-0.5">
-                  Hi, {currentUser.fullName.split(" ")[0]}!
+                <h1 className="text-xl sm:text-2xl font-black text-white truncate">
+                  Hi, {currentUser.fullName.split(" ")[0]}
                 </h1>
-                <p className="text-xs text-slate-200/80 mt-0.5">
-                  Upcoming services, assignments & team announcements
-                </p>
               </div>
-              <Link
-                href="/profile"
-                className="shrink-0 w-12 h-12 rounded-2xl overflow-hidden border-2 border-white/30 bg-black/30 flex items-center justify-center font-bold text-white text-sm"
-                title="My Profile"
-              >
-                {currentUser.avatarUrl ? (
-                  <img
-                    src={currentUser.avatarUrl}
-                    alt={currentUser.fullName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  currentUser.fullName.substring(0, 2).toUpperCase()
-                )}
-              </Link>
+              <p className="text-xs text-slate-400 shrink-0">
+                {formatEventDate(todayStr)}
+              </p>
             </div>
           )}
 
           {/* Pending Approvals Alert (Admin / Leader only when applicants are waiting) */}
           {isAdminOrLeader && pendingUsers.length > 0 && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-[#12173B] to-[#360513] border border-[#780B2B]/60 flex items-center justify-between gap-3 shadow-lg">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 shrink-0">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">
-                    {pendingUsers.length} Pending Member Registration
-                    {pendingUsers.length > 1 ? "s" : ""}
-                  </p>
-                  <p className="text-[11px] text-slate-300 truncate">
-                    Tap to review and approve access
-                  </p>
-                </div>
+            <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#12173B] to-[#360513] border border-[#780B2B]/60 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Clock className="w-4 h-4 text-rose-300 shrink-0" />
+                <p className="text-xs font-semibold text-white truncate">
+                  {pendingUsers.length} pending registration
+                  {pendingUsers.length > 1 ? "s" : ""} waiting for review
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowApprovals(true)}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 shrink-0 flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 shrink-0 flex items-center gap-1.5"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Review</span>
@@ -274,7 +278,7 @@ export default function HomePage() {
 
           {feedback && (
             <div
-              className={`p-3 rounded-2xl text-xs flex items-center gap-2 border ${
+              className={`p-3 rounded-xl text-xs flex items-center gap-2 border ${
                 feedback.type === "success"
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
                   : "bg-rose-500/10 border-rose-500/30 text-rose-300"
@@ -290,25 +294,18 @@ export default function HomePage() {
           )}
 
           {/* Section 1: Announcements */}
-          <section className="glass-panel rounded-3xl p-5 border border-[#1D2352] shadow-xl space-y-4">
+          <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
-                  <Megaphone className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-white">Announcements</h2>
-                  <p className="text-[11px] text-slate-400">
-                    Important updates from worship leadership
-                  </p>
-                </div>
-              </div>
+              <h2 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-amber-400" />
+                <span>Announcements</span>
+              </h2>
 
               {isAdmin && (
                 <button
                   type="button"
                   onClick={() => setShowAnnouncementForm((prev) => !prev)}
-                  className="py-2 px-3 rounded-xl bg-gradient-to-r from-[#0C1075] to-[#780B2B] hover:brightness-110 active:scale-95 text-white text-xs font-bold border border-white/20 shadow-md flex items-center gap-1.5 shrink-0"
+                  className="py-1.5 px-3 rounded-xl bg-gradient-to-r from-[#0C1075] to-[#780B2B] hover:brightness-110 active:scale-95 text-white text-xs font-bold border border-white/20 flex items-center gap-1 shrink-0"
                 >
                   {showAnnouncementForm ? (
                     <>
@@ -329,7 +326,7 @@ export default function HomePage() {
             {isAdmin && showAnnouncementForm && (
               <form
                 onSubmit={(e) => void handleCreateAnnouncement(e)}
-                className="p-4 rounded-2xl bg-[#090D23] border border-[#252D66] space-y-3"
+                className="p-4 rounded-2xl bg-[#0B0F29] border border-[#252D66] space-y-3"
               >
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
@@ -389,32 +386,26 @@ export default function HomePage() {
             )}
 
             {loading ? (
-              <div className="py-6 text-center text-xs text-slate-400">
-                Loading announcements...
-              </div>
+              <p className="text-xs text-slate-500 py-2">Loading announcements...</p>
             ) : announcements.length === 0 ? (
-              <div className="py-6 text-center rounded-2xl bg-[#090D23] border border-[#1D2352]">
-                <p className="text-xs text-slate-400">No announcements posted yet.</p>
-              </div>
+              <p className="text-xs text-slate-500 py-1">No announcements yet.</p>
             ) : (
               <div className="space-y-2.5">
                 {announcements.map((ann) => (
                   <article
                     key={ann.id}
-                    className="p-4 rounded-2xl bg-[#090D23] border border-[#1D2352] space-y-2"
+                    className="p-4 rounded-2xl bg-[#0B0F29]/90 border border-[#1D2352] space-y-2"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${priorityStyle(ann.priority)}`}
-                          >
-                            {ann.priority}
-                          </span>
-                          <h3 className="text-sm font-bold text-white">
-                            {ann.title}
-                          </h3>
-                        </div>
+                      <div className="flex items-center gap-2 flex-wrap min-w-0">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${priorityStyle(ann.priority)}`}
+                        >
+                          {ann.priority}
+                        </span>
+                        <h3 className="text-sm font-bold text-white">
+                          {ann.title}
+                        </h3>
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
@@ -453,57 +444,48 @@ export default function HomePage() {
           </section>
 
           {/* Section 2: Upcoming Events (from Calendar Tasks) */}
-          <section className="glass-panel rounded-3xl p-5 border border-[#1D2352] shadow-xl space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#5069F7]/10 border border-[#5069F7]/30 text-[#5069F7]">
-                  <Calendar className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-white">Upcoming Events</h2>
-                  <p className="text-[11px] text-slate-400">
-                    Scheduled services, invitations & singing assignments
-                  </p>
-                </div>
-              </div>
+          <section className="space-y-3 pt-1 border-t border-[#1D2352]/60">
+            <div className="flex items-center justify-between gap-3 pt-2">
+              <h2 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#5069F7]" />
+                <span>Upcoming Events</span>
+              </h2>
 
               <Link
                 href="/calendar"
-                className="py-2 px-3 rounded-xl bg-[#12173B] hover:bg-[#1A2254] text-slate-200 border border-[#252D66] text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                className="text-xs font-semibold text-[#96A5FF] hover:text-white flex items-center gap-1 shrink-0"
               >
                 <span>Calendar</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#5069F7]" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             {loading ? (
-              <div className="py-6 text-center text-xs text-slate-400">
-                Loading upcoming events...
-              </div>
+              <p className="text-xs text-slate-500 py-2">Loading upcoming events...</p>
             ) : upcomingEvents.length === 0 ? (
-              <div className="py-6 text-center rounded-2xl bg-[#090D23] border border-[#1D2352] space-y-2">
-                <p className="text-xs text-slate-400">
+              <div className="flex items-center justify-between gap-3 py-1">
+                <p className="text-xs text-slate-500">
                   No upcoming services or events scheduled yet.
                 </p>
                 {isAdmin && (
                   <Link
                     href="/calendar"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5069F7] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#5069F7] hover:underline shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Schedule on Calendar</span>
+                    <span>Schedule</span>
                   </Link>
                 )}
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {upcomingEvents.map((event) => {
                   const timeLabel = formatTime12h(event.time);
                   return (
                     <Link
                       key={event.id}
                       href="/calendar"
-                      className="block p-4 rounded-2xl bg-[#090D23] hover:bg-[#0E1436] border border-[#1D2352] hover:border-[#3D4A9E] transition-all space-y-2.5"
+                      className="block p-4 rounded-2xl bg-[#0B0F29]/90 hover:bg-[#10163B] border border-[#1D2352] hover:border-[#3D4A9E] transition-all space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -571,6 +553,126 @@ export default function HomePage() {
                     </Link>
                   );
                 })}
+              </div>
+            )}
+          </section>
+
+          {/* Section 3: Recent Worship Videos */}
+          <section className="space-y-3 pt-1 border-t border-[#1D2352]/60">
+            <div className="flex items-center justify-between gap-3 pt-2">
+              <h2 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <PlayCircle className="w-4 h-4 text-rose-400" />
+                <span>Recent Worship Videos</span>
+              </h2>
+
+              <Link
+                href="/videos"
+                className="text-xs font-semibold text-rose-300 hover:text-white flex items-center gap-1 shrink-0"
+              >
+                <span>All Videos</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {loading ? (
+              <p className="text-xs text-slate-500 py-2">Loading recent videos...</p>
+            ) : recentVideos.length === 0 ? (
+              <div className="flex items-center justify-between gap-3 py-1">
+                <p className="text-xs text-slate-500">
+                  No worship videos posted yet.
+                </p>
+                {isAdmin && (
+                  <Link
+                    href="/videos"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-rose-400 hover:underline shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Post Video</span>
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {recentVideos.map((video) => (
+                  <div
+                    key={video.id}
+                    className="rounded-2xl bg-[#0B0F29]/90 border border-[#1D2352] hover:border-rose-400/40 overflow-hidden transition-all flex flex-col"
+                  >
+                    <Link
+                      href="/videos"
+                      className="relative aspect-video bg-black overflow-hidden block group"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={video.thumbnailUrl}
+                        alt={video.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-center justify-center">
+                        <span className="w-11 h-11 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                          <PlayCircle className="w-6 h-6" />
+                        </span>
+                      </div>
+                      <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-rose-500/85 text-white text-[10px] font-bold">
+                          {video.category}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-black/75 text-slate-200 text-[10px] font-medium">
+                          {formatEventDate(video.date)}
+                        </span>
+                      </div>
+                    </Link>
+
+                    <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link href="/videos" className="min-w-0 flex-1">
+                          <h3 className="text-sm font-bold text-white line-clamp-2 hover:text-rose-200 transition-colors">
+                            {video.title}
+                          </h3>
+                          {video.serviceTitle && (
+                            <p className="text-[11px] text-slate-400 mt-0.5">
+                              {video.serviceTitle}
+                            </p>
+                          )}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => shareVideoToWhatsApp(video)}
+                          className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/15 transition-colors shrink-0"
+                          title="Share video to WhatsApp"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {video.singers.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          {video.singers.map((singer, idx) => {
+                            const isMe =
+                              (singer.memberId && singer.memberId === currentUser?.id) ||
+                              singer.name.toLowerCase() ===
+                                currentUser?.fullName.toLowerCase();
+                            return (
+                              <span
+                                key={`${singer.name}-${idx}`}
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium border ${
+                                  isMe
+                                    ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/40"
+                                    : "bg-[#12173B] text-slate-200 border-[#252D66]"
+                                }`}
+                              >
+                                {singer.memberId && (
+                                  <UserCheck className="w-2.5 h-2.5 text-emerald-400" />
+                                )}
+                                {singer.name}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </section>

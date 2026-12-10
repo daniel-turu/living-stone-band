@@ -3,6 +3,7 @@ import { MongoClient, Db, Collection, ObjectId } from "mongodb";
 import {
   AccountStatus,
   Announcement,
+  CalendarMinister,
   CalendarServiceBlock,
   CalendarSlot,
   MusicalRole,
@@ -65,6 +66,23 @@ export interface AnnouncementDocument {
   createdAt: string;
 }
 
+export interface WorshipVideoDocument {
+  _id: ObjectId;
+  youtubeId: string;
+  youtubeUrl: string;
+  title: string;
+  thumbnailUrl: string;
+  date: string;
+  serviceTitle?: string;
+  category: string;
+  singers: CalendarMinister[];
+  notes?: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 declare global {
   var _mongoClientPromise: Promise<MongoClient> | undefined;
   var _mongoIndexesReady: Promise<void> | undefined;
@@ -114,6 +132,7 @@ async function ensureAuthIndexes(db: Db): Promise<void> {
   const sessions = db.collection<SessionDocument>("sessions");
   const calendarTasks = db.collection<CalendarTaskDocument>("calendar_tasks");
   const announcements = db.collection<AnnouncementDocument>("announcements");
+  const videos = db.collection<WorshipVideoDocument>("worship_videos");
 
   await Promise.all([
     users.createIndex({ email: 1 }, { unique: true }),
@@ -123,6 +142,8 @@ async function ensureAuthIndexes(db: Db): Promise<void> {
     sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     calendarTasks.createIndex({ date: 1 }),
     announcements.createIndex({ createdAt: -1 }),
+    videos.createIndex({ date: -1, createdAt: -1 }),
+    videos.createIndex({ "singers.memberId": 1 }),
   ]);
 }
 
@@ -148,4 +169,11 @@ export async function getAnnouncementsCollection(): Promise<
 > {
   const db = await getDb();
   return db.collection<AnnouncementDocument>("announcements");
+}
+
+export async function getVideosCollection(): Promise<
+  Collection<WorshipVideoDocument>
+> {
+  const db = await getDb();
+  return db.collection<WorshipVideoDocument>("worship_videos");
 }

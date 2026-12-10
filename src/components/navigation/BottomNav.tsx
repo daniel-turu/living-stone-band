@@ -3,11 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Calendar, User } from "lucide-react";
+import { Home, Calendar, PlayCircle, User } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/calendar", label: "Calendar", icon: Calendar },
+  { href: "/videos", label: "Videos", icon: PlayCircle },
   { href: "/profile", label: "Profile", icon: User },
 ];
 
@@ -19,7 +20,7 @@ export function BottomNav() {
       aria-label="Bottom Navigation"
       className="fixed bottom-0 inset-x-0 z-40 bg-[#060814]/95 backdrop-blur-xl border-t border-[#1D2352] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="max-w-lg mx-auto h-16 px-4 grid grid-cols-3 items-center gap-2">
+      <div className="max-w-lg mx-auto h-16 px-2 grid grid-cols-4 items-center gap-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;

@@ -69,16 +69,19 @@ export async function GET(request: NextRequest) {
     }
 
     const month = request.nextUrl.searchParams.get("month")?.trim() || "";
+    const exactDate = request.nextUrl.searchParams.get("date")?.trim() || "";
     const upcoming = request.nextUrl.searchParams.get("upcoming") === "true";
     const fromDate = request.nextUrl.searchParams.get("from")?.trim() || "";
     const tasksCol = await getCalendarTasksCollection();
     const usersCol = await getUsersCollection();
 
-    const filter = MONTH_REGEX.test(month)
-      ? { date: { $regex: `^${month}-` } }
-      : upcoming && DATE_REGEX.test(fromDate)
-        ? { date: { $gte: fromDate } }
-        : {};
+    const filter = DATE_REGEX.test(exactDate)
+      ? { date: exactDate }
+      : MONTH_REGEX.test(month)
+        ? { date: { $regex: `^${month}-` } }
+        : upcoming && DATE_REGEX.test(fromDate)
+          ? { date: { $gte: fromDate } }
+          : {};
 
     const taskCursor = tasksCol.find(filter).sort({ date: 1, time: 1, createdAt: 1 });
     const [taskDocs, memberDocs] = await Promise.all([

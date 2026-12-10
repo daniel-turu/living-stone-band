@@ -4,9 +4,10 @@ import { ObjectId } from "mongodb";
 import {
   getAnnouncementsCollection,
   getCalendarTasksCollection,
+  getVideosCollection,
 } from "@/lib/mongodb";
-import { toAnnouncement, toCalendarTask } from "@/lib/dto";
-import { Announcement, CalendarTask } from "@/types";
+import { toAnnouncement, toCalendarTask, toWorshipVideo } from "@/lib/dto";
+import { Announcement, CalendarTask, WorshipVideo } from "@/types";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -52,6 +53,15 @@ export async function getCalendarTasksByDate(
     .sort({ time: 1, createdAt: 1 })
     .toArray();
   return docs.map(toCalendarTask);
+}
+
+export async function getWorshipVideoById(
+  id: string
+): Promise<WorshipVideo | null> {
+  if (!ObjectId.isValid(id)) return null;
+  const col = await getVideosCollection();
+  const doc = await col.findOne({ _id: new ObjectId(id) });
+  return doc ? toWorshipVideo(doc) : null;
 }
 
 export function formatShareDate(dateStr: string): string {

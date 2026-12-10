@@ -6,6 +6,7 @@ import {
   getAnnouncementById,
   getCalendarTaskById,
   getCalendarTasksByDate,
+  getWorshipVideoById,
 } from "@/lib/share-data";
 
 export async function GET(request: NextRequest) {
@@ -60,6 +61,21 @@ export async function GET(request: NextRequest) {
           .join(" | ");
         return `${t.title}${timeLabel ? ` (${timeLabel})` : ""}: ${mins}`;
       });
+    } else if (type === "video" && id) {
+      const video = await getWorshipVideoById(id);
+      if (video) {
+        badge = `${video.category.toUpperCase()} VIDEO`;
+        title = video.title;
+        subtitle = `${formatShareDate(video.date)}${video.serviceTitle ? ` • ${video.serviceTitle}` : ""}`;
+        const singerList =
+          video.singers.length > 0
+            ? `Ministers: ${video.singers.map((s) => s.name).join(", ")}`
+            : "Living Stone Worship Team Video";
+        lines = [
+          singerList,
+          ...(video.notes ? [video.notes] : []),
+        ];
+      }
     }
   } catch {
     footer = "Living Stone Worship Team";

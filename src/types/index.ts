@@ -61,6 +61,7 @@ export type SongCategory =
 export type SongDifficulty = "Easy" | "Medium" | "Hard";
 
 
+
 export interface Song {
   id: string;
   title: string;
